@@ -7,11 +7,13 @@
 ### English
 
 - Fixed: slides stayed blank and exports failed when the theme was in a folder with `#` in its name and the vault was opened through a link, such as `~/Dropbox` on macOS.
+- Fixed: on a busy computer, an export could finish as if it had worked but leave an empty PDF or a Markdown file without its slide pictures. It now waits until every slide is drawn.
 - Fixed: with a theme in a folder with `#` in its name, a link such as `C＃ course` could appear next to that folder, and its components stayed missing from the slides. You can delete the leftover link.
 
 ### 한국어
 
 - 보관함을 링크로 열었을 때(macOS의 `~/Dropbox` 등) 이름에 `#`이 든 폴더의 테마를 쓰면 슬라이드가 비고 내보내기가 실패하던 문제를 고쳤습니다.
+- 컴퓨터가 바쁠 때 빈 PDF나 쪽 그림이 빠진 Markdown을 만들고도 다 됐다고 하던 문제를 고쳤습니다. 이제 모든 슬라이드가 그려진 뒤에 찍습니다.
 - 이름에 `#`이 든 폴더의 테마를 쓰면 그 폴더 옆에 `C＃ 수업` 같은 링크가 생기고 테마의 부품이 슬라이드에서 빠지는 경우가 있던 문제를 고쳤습니다. 남아 있는 링크는 지워도 됩니다.
 
 ## 0.5.5

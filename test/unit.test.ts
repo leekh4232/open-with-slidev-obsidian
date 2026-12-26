@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { convert, frontmatterTheme } from '../src/convert'
 import { clearBroken, findTheme, installCommand, isDeck, nodePlaces, themeCommand, themeEntry, THEMES_DIR, versionAtLeast } from '../src/env'
 import { helperFolder } from '../src/helpers'
@@ -161,6 +162,28 @@ test('작업 폴더 정리', async () => {
   helperFolder(data)
   assert.equal(fs.readFileSync(file, 'utf8'), body, '바뀐 보조 파일은 다시 씀')
   fs.rmSync(data, { recursive: true })
+})
+
+test('슬라이드를 찍기 전에 내용이 다 그려지기를 기다림', t => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'export-wait-')))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const file = path.join(root, 'node_modules', '@slidev', 'export', 'dist', 'index.mjs')
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, `const slide = { waitFor: async () => {} }
+export async function go(no, pages, page) {
+  await slide.waitFor();
+}`)
+  const main = path.join(root, 'main.mjs')
+  fs.writeFileSync(main, `import { go } from './node_modules/@slidev/export/dist/index.mjs'
+const seen = []
+const el = child => ({ querySelector: () => child })
+const look = check => (slides, images) => { globalThis.document = { querySelectorAll: () => slides, images }; return check() }
+await go(1, [1], { waitForFunction: () => seen.push('쪽 하나') })
+await go('print', [], { waitForFunction: () => seen.push('쪽 없음') })
+await go('print', [1, 2], { waitForFunction: check => { const at = look(check); seen.push(at([], []), at([el({}), el(null)], []), at([el({})], [{ complete: false, loading: 'auto' }]), at([el({}), el({})], [{ complete: true }, { complete: false, loading: 'lazy' }])) } })
+console.log(JSON.stringify(seen))`)
+  const run = spawnSync(process.execPath, ['-r', path.join(helperFolder(path.join(root, 'data')), 'export-timeout.cjs'), main, 'export'], { cwd: root, encoding: 'utf8' })
+  assert.equal(run.stdout.trim(), '[false,false,false,true]', run.stderr)
 })
 
 test('오류 원인 한 줄', () => {
