@@ -2,6 +2,16 @@
 
 버전별로 바뀐 것을 적음. 0.2.1까지는 [릴리스 목록](https://github.com/leekh4232/hossam-open-with-slidev-for-ops/releases)에 있음
 
+## [미배포]
+
+### English
+
+- Fixed: slides stayed blank and exports failed when the theme was in a folder with `#` in its name and the vault was opened through a link, such as `~/Dropbox` on macOS.
+
+### 한국어
+
+- 보관함을 링크로 열었을 때(macOS의 `~/Dropbox` 등) 이름에 `#`이 든 폴더의 테마를 쓰면 슬라이드가 비고 내보내기가 실패하던 문제를 고쳤습니다.
+
 ## 0.5.5
 
 ### English
